@@ -1,0 +1,118 @@
+@hostname = http://localhost
+@port = 3001
+@baseUrl = {{hostname}}:{{port}}/api
+
+GET {{baseUrl}}/orders
+
+## Login con password errata
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+    "username": "mario.rossi@test.com",
+    "password": "password_user1"
+}
+
+### 
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+    "username": "luigi.verdi@test.com",
+    "password": "password_admin1" 
+}
+
+### non e suo l'ordine 3 errore!
+DELETE {{baseUrl}}/orders/3
+
+### TOTP
+POST {{baseUrl}}/sessions/totp
+Content-Type: application/json
+
+{
+    "code": "286634"
+}
+
+
+# 1. Logout Luigi
+DELETE {{baseUrl}}/sessions/current
+
+# 2. Login Mario (Utente 1)
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+    "username": "mario.rossi@test.com",
+    "password": "password_user1"
+}
+
+# 3. Mario tenta di cancellare l'ordine 3 (che appartiene a Luigi/Carla)
+DELETE {{baseUrl}}/orders/3
+
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+    "baseDish": "kebab",
+    "size": "Small",
+    "ingredients": []
+}
+
+## Ingredienti duplicati
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+    "baseDish": "pizza",
+    "size": "Medium",
+    "ingredients": [
+        { "id": 4 }, 
+        { "id": 4 } 
+    ]
+}
+
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+    "baseDish": "pizza",
+    "size": "Small",
+    "ingredients": [
+        { "id": 2 }, { "id": 5 }, { "id": 10 }, { "id": 11 }
+    ]
+}
+
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+    "baseDish": "pizza",
+    "size": "Medium",
+    "ingredients": [
+        { "id": 7 }, 
+        { "id": 2 }, 
+        { "id": 5 }  
+    ]
+}
+
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+    "baseDish": "pasta",
+    "size": "Medium",
+    "ingredients": [
+        { "id": 6 } 
+    ]
+}
+
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+    "baseDish": "pizza",
+    "size": "Small",
+    "ingredients": [
+        { "id": 8 } 
+    ]
+}
